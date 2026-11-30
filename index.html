@@ -239,6 +239,9 @@ header.solid .menu-btn span{background:var(--selva)}
 .sticky-card .price-big{font-family:"Fraunces";font-size:2.6rem;color:var(--selva);line-height:1}
 .sticky-card .price-lbl{font-family:"DM Mono",monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
 .sticky-card .dep{font-size:.86rem;color:var(--muted);margin:-6px 0 18px}
+.group-deal{background:rgba(230,160,44,.12);border-radius:12px;padding:12px 14px;font-size:.84rem;line-height:1.5;color:#5a4a1f;margin:0 0 18px}
+.group-deal b{color:var(--selva)}
+.group-deal a{color:var(--verde);font-weight:600;text-decoration:underline;cursor:pointer}
 .incl{list-style:none;margin:0 0 22px;padding:18px 0 0;border-top:1px solid var(--line)}
 .incl li{position:relative;padding-left:26px;margin-bottom:10px;font-size:.92rem;color:#39463c}
 .incl li::before{content:"";position:absolute;left:0;top:8px;width:13px;height:8px;border-left:2px solid var(--verde);border-bottom:2px solid var(--verde);transform:rotate(-45deg)}
@@ -1319,6 +1322,7 @@ function buildTour(id){
         <div class="price-big">$${t.price}</div>
         <div class="price-lbl">per person</div>
         <div class="dep">${t.duration} · ${t.group} · 40% deposit to reserve</div>
+        <div class="group-deal"><b>Group discount.</b> Each additional traveller on the same reservation saves <b>$100</b> off the total price. Booking with friends or family? <a data-page="contact">Contact us</a> and we'll set it up.</div>
         <a class="btn btn-gold" href="${t.book}" target="_blank" rel="noopener">Book &amp; pay now</a>
         <a class="btn btn-line" href="https://tally.so/r/KYNqXg?tour=${encodeURIComponent(t.name)}" target="_blank" rel="noopener">Request custom dates</a>
         <ul class="incl">${incl}</ul>
