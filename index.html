@@ -242,6 +242,16 @@ header.solid .menu-btn span{background:var(--selva)}
 .group-deal{background:rgba(230,160,44,.12);border-radius:12px;padding:12px 14px;font-size:.84rem;line-height:1.5;color:#5a4a1f;margin:0 0 18px}
 .group-deal b{color:var(--selva)}
 .group-deal a{color:var(--verde);font-weight:600;text-decoration:underline;cursor:pointer}
+.stays{margin:34px 0 8px}
+.stay-block{margin:6px 0 12px}
+.stay-block h4{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:1.3rem;color:var(--selva);margin:0 0 2px}
+.stay-place{font-family:"DM Mono",monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.stay-gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stay-gallery figure{margin:0;border-radius:14px;overflow:hidden;background:var(--line);aspect-ratio:4/3;position:relative}
+.stay-gallery figure:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.stay-gallery img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stay-credit{font-size:.78rem;color:var(--muted);margin:10px 0 0;line-height:1.5}
+@media(max-width:600px){.stay-gallery{grid-template-columns:repeat(2,1fr)}.stay-gallery figure:first-child{grid-column:span 2;grid-row:auto;aspect-ratio:16/10}}
 .incl{list-style:none;margin:0 0 22px;padding:18px 0 0;border-top:1px solid var(--line)}
 .incl li{position:relative;padding-left:26px;margin-bottom:10px;font-size:.92rem;color:#39463c}
 .incl li::before{content:"";position:absolute;left:0;top:8px;width:13px;height:8px;border-left:2px solid var(--verde);border-bottom:2px solid var(--verde);transform:rotate(-45deg)}
@@ -938,6 +948,40 @@ footer a:hover{color:var(--lienzo)}
 
 <script>
 /* ---------------- DATA ---------------- */
+const STAYS = {
+  n23: {name:"23 Hotel", place:"Medellín", credit:"Photos courtesy of 23 Hotel. Shown: Junior Suite Mountain View and Superior Room.",
+       photos:[
+         ["images/stays/23hotel-1.jpg","Junior Suite Mountain View at 23 Hotel: a king bed, soft curtains and lounge seating"],
+         ["images/stays/23hotel-2.jpg","Superior Room at 23 Hotel: a bed dressed in white linen with mustard and olive cushions"],
+         ["images/stays/23hotel-3.jpg","A round window with a turquoise cushioned seat looking onto the trees, in the Superior Room"],
+         ["images/stays/23hotel-4.jpg","A freestanding soaking tub in front of floor-to-ceiling windows in the Junior Suite"],
+         ["images/stays/23hotel-5.jpg","The Junior Suite's sitting area, with sculptural chairs and sheer curtains"]
+       ]},
+  despertar: {name:"El Despertar Hotel", place:"Jericó", credit:"Photos courtesy of El Despertar Hotel.",
+       photos:[
+         ["images/stays/despertar-1.jpg","El Despertar Hotel's colourful colonial façade in Jericó, with the Cristo Rey statue on the hill behind"],
+         ["images/stays/despertar-2.jpg","A twin-bed room opening onto the hotel's flower-filled courtyard"],
+         ["images/stays/despertar-4.jpg","A spacious room with wooden floors, a loft and soft natural light"],
+         ["images/stays/despertar-5.jpg","A bedroom with a mint-green feature wall and carved wooden screens"],
+         ["images/stays/despertar-3.jpg","A bathroom with a mosaic-tiled shower and a hand-painted ceramic basin"]
+       ]},
+  tonusco: {name:"Hotel Tonusco Campestre", place:"Santa Fe de Antioquia", credit:"Photos courtesy of Hotel Tonusco Campestre.",
+       photos:[
+         ["images/stays/tonusco-1.jpg","The pool and terrace at Hotel Tonusco Campestre, with thatched huts and green hills behind"],
+         ["images/stays/tonusco-2.jpg","Two guests relaxing in a hot tub on a bamboo-railed terrace"],
+         ["images/stays/tonusco-3.jpg","A room's arched wooden doors and hammock porch, framed by climbing vines"],
+         ["images/stays/tonusco-4.jpg","A comfortable double room with terracotta floors and dark wood furniture"],
+         ["images/stays/tonusco-5.jpg","A private bathroom with a jetted tub and glass-block detail"]
+       ]},
+  madreagua: {name:"Madreagua Ecohotel", place:"Nuquí · Pacific coast", credit:"Photos from Madreagua Ecohotel.",
+   photos:[
+     ["images/stays/madreagua-1.jpg","A thatched-roof jungle cabin glowing under the stars, framed by palm trunks","56%"],
+     ["images/stays/madreagua-2.jpg","A raised cabin with white curtains, a mosquito-netted bed and a hammock on the porch","68%"],
+     ["images/stays/madreagua-3.jpg","The cabin's wooden deck and bamboo-walled interior","45%"],
+     ["images/stays/madreagua-4.jpg","A hammock and beach chairs under palms, with the Pacific beyond","67%"],
+     ["images/stays/madreagua-5.jpg","A home-cooked Pacific-coast plate of chicken, rice, cucumber salad and fried plantain","100%"]
+   ]}
+};
 const TOURS = {
   antioquia:{
     name:"Antioquia Tour", route:"Medellín · Jericó · Santa Fe de Antioquia",
@@ -945,6 +989,7 @@ const TOURS = {
     tag:"Mountains & towns", duration:"9 days · 8 nights", days:"9", nights:"8",
     group:"Max 14", price:"5,500", level:"Luxury",
     blurb:"Begin in the vibrant elegance of Medellín, then slip away to the colorful colonial towns of Jericó and Santa Fe de Antioquia — colonial charm meets timeless calm.",
+    stays:[STAYS.n23, STAYS.despertar, STAYS.tonusco],
     dates:["Apr 6 – 14, 2027","Sep 30 – Oct 8, 2027"],
     book:"https://tally.so/r/WOkv7R?tour=Antioquia%20Tour",
     overview:"Visit the luscious mountains and charming towns of Antioquia. Begin your journey in the vibrant elegance of Medellín before escaping to the picturesque towns of Jericó and Santa Fe de Antioquia, where colorful colonial charm meets timeless tranquility — an exclusive experience showcasing the finest of the Antioquia region.",
@@ -983,6 +1028,7 @@ const TOURS = {
     tag:"Jungle & whales", badge:"Add-on: a small town in the Andes", duration:"9 days · 8 nights", days:"9", nights:"8",
     group:"Max 10", price:"5,000", level:"Adventure",
     blurb:"Start in lively Medellín, then fly to Nuquí on the Pacific coast and boat 45 minutes to a jungle eco-lodge ringed by waterfalls. Hike the rainforest, swim natural pools, and watch the humpback whales migrate.",
+    stays:[STAYS.n23, STAYS.madreagua, {...STAYS.despertar, place:"Jericó · optional add-on"}],
     dates:["Sep 18 – 26, 2027"],
     book:"https://tally.so/r/WOkv7R?tour=City%20to%20Sea%20Tour",
     overview:"Experience the beauty and culture of Colombia's Pacific Coast. Start in vibrant Medellín — dance, eat, and explore its complex history — then fly to Nuquí and take a 45-minute boat ride to our jungle hotel, surrounded by waterfalls and quiet beaches. From this base we hike rainforest, swim natural pools, enjoy traditional meals, and witness migrating humpback whales.",
@@ -1272,6 +1318,19 @@ function buildTour(id){
       <div class="timeline" style="margin-top:18px">${t.addon.itin.map(d=>`<div class="day"><div class="dnum">${d[0]}</div><h4 style="font-size:1.15rem">${d[1]}</h4><p>${d[2]}</p></div>`).join('')}</div>
     </div>`;
   }
+  let stays='';
+  if(t.stays&&t.stays.length){
+    stays=`<div class="stays">
+      <p class="eyebrow" style="margin-top:36px">Where you'll stay</p>
+      ${t.stays.map(h=>`<div class="stay-block">
+        <h4>${h.name}</h4>
+        <p class="stay-place">${h.place}</p>
+        <div class="stay-gallery">${h.photos.map(p=>`<figure><img src="${p[0]}" alt="${p[1]}" loading="lazy"${p[2]?` style="object-position:50% ${p[2]}"`:''}></figure>`).join('')}</div>
+        ${h.credit?`<p class="stay-credit">${h.credit}</p>`:''}
+      </div>`).join('')}
+      <p class="stay-credit">Room types vary, and lodging may be adjusted to suit your group's size.</p>
+    </div>`;
+  }
   let note = t.note?`<div class="note">${t.note}</div>`:'';
 
   return `
@@ -1301,6 +1360,7 @@ function buildTour(id){
 
       <p class="eyebrow" style="margin-top:30px">The itinerary · day by day</p>
       <div class="timeline">${itin}</div>
+      ${stays}
       ${addon}
       ${note}
 
