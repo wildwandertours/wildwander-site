@@ -251,6 +251,23 @@ header.solid .menu-btn span{background:var(--selva)}
 .stay-gallery figure:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
 .stay-gallery img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .stay-credit{font-size:.78rem;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.stay-thumb{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;display:block}
+.stay-thumb img{transition:transform .5s ease}
+@media(hover:hover){.stay-thumb:hover img{transform:scale(1.04)}}
+.stay-thumb:focus-visible{outline:3px solid var(--oro);outline-offset:-3px;border-radius:14px}
+.lb{position:fixed;inset:0;z-index:1000;background:rgba(19,35,26,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:56px 16px 18px}
+.lb.open{display:flex}
+.lb-stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.lb-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.lb-cap{color:var(--lienzo);font-size:.9rem;line-height:1.5;text-align:center;max-width:62ch;margin:14px 0 0}
+.lb-count{font-family:"DM Mono",monospace;font-size:.72rem;letter-spacing:.14em;color:var(--oro-soft);margin-top:6px}
+.lb button{position:absolute;width:46px;height:46px;border-radius:50%;border:0;background:rgba(244,238,226,.14);color:var(--lienzo);font-size:1.5rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.lb button:hover{background:rgba(244,238,226,.28)}
+.lb button:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+.lb-close{top:12px;right:12px}
+.lb-prev{left:12px;top:50%;transform:translateY(-50%)}
+.lb-next{right:12px;top:50%;transform:translateY(-50%)}
+@media(max-width:600px){.lb{padding:60px 8px 14px}.lb-prev,.lb-next{top:auto;bottom:14px;transform:none}.lb-prev{left:16px}.lb-next{right:16px}.lb-cap{padding:0 56px}.lb-count{margin-bottom:0}}
 @media(max-width:600px){.stay-gallery{grid-template-columns:repeat(2,1fr)}.stay-gallery figure:first-child{grid-column:span 2;grid-row:auto;aspect-ratio:16/10}}
 .incl{list-style:none;margin:0 0 22px;padding:18px 0 0;border-top:1px solid var(--line)}
 .incl li{position:relative;padding-left:26px;margin-bottom:10px;font-size:.92rem;color:#39463c}
@@ -1325,7 +1342,7 @@ function buildTour(id){
       ${t.stays.map(h=>`<div class="stay-block">
         <h4>${h.name}</h4>
         <p class="stay-place">${h.place}</p>
-        <div class="stay-gallery">${h.photos.map(p=>`<figure><img src="${p[0]}" alt="${p[1]}" loading="lazy"${p[2]?` style="object-position:50% ${p[2]}"`:''}></figure>`).join('')}</div>
+        <div class="stay-gallery">${h.photos.map(p=>`<figure><button type="button" class="stay-thumb" aria-label="Enlarge photo: ${p[1]}"><img src="${p[0]}" alt="${p[1]}" loading="lazy"${p[2]?` style="object-position:50% ${p[2]}"`:''}></button></figure>`).join('')}</div>
         ${h.credit?`<p class="stay-credit">${h.credit}</p>`:''}
       </div>`).join('')}
       <p class="stay-credit">Room types vary, and lodging may be adjusted to suit your group's size.</p>
@@ -1393,6 +1410,58 @@ function buildTour(id){
 }
 ['antioquia','citysea','guajira'].forEach(id=>{document.getElementById('page-'+id).innerHTML=buildTour(id);});
 ['antioquia','citysea','guajira'].forEach(initTourMap);
+
+/* Stay photo lightbox */
+(function(){
+  const lb=document.createElement('div');
+  lb.className='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Photo viewer');
+  lb.innerHTML='<button type="button" class="lb-close" aria-label="Close">&times;</button>'
+    +'<button type="button" class="lb-prev" aria-label="Previous photo">&#8249;</button>'
+    +'<div class="lb-stage"><img class="lb-img" alt=""></div>'
+    +'<p class="lb-cap"></p><div class="lb-count"></div>'
+    +'<button type="button" class="lb-next" aria-label="Next photo">&#8250;</button>';
+  document.body.appendChild(lb);
+  const img=lb.querySelector('.lb-img'),cap=lb.querySelector('.lb-cap'),count=lb.querySelector('.lb-count');
+  const btnClose=lb.querySelector('.lb-close'),btnPrev=lb.querySelector('.lb-prev'),btnNext=lb.querySelector('.lb-next');
+  let items=[],idx=0,opener=null,x0=null;
+  function show(i){
+    idx=(i+items.length)%items.length;
+    const el=items[idx].querySelector('img');
+    img.src=el.getAttribute('src');img.alt=el.alt;cap.textContent=el.alt;
+    count.textContent=(idx+1)+' / '+items.length;
+    const multi=items.length>1;btnPrev.style.display=btnNext.style.display=multi?'flex':'none';
+  }
+  function open(btn){
+    opener=btn;items=[...btn.closest('.stay-gallery').querySelectorAll('.stay-thumb')];
+    show(items.indexOf(btn));
+    lb.classList.add('open');document.body.style.overflow='hidden';btnClose.focus();
+  }
+  function close(){
+    lb.classList.remove('open');document.body.style.overflow='';img.removeAttribute('src');
+    if(opener)opener.focus();
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest('.stay-thumb');if(b)open(b);});
+  btnClose.addEventListener('click',close);
+  btnPrev.addEventListener('click',()=>show(idx-1));
+  btnNext.addEventListener('click',()=>show(idx+1));
+  lb.addEventListener('click',e=>{if(e.target===lb||e.target.classList.contains('lb-stage'))close();});
+  document.addEventListener('keydown',e=>{
+    if(!lb.classList.contains('open'))return;
+    if(e.key==='Escape')close();
+    else if(e.key==='ArrowLeft')show(idx-1);
+    else if(e.key==='ArrowRight')show(idx+1);
+    else if(e.key==='Tab'){
+      const f=[btnClose,btnPrev,btnNext].filter(b=>b.style.display!=='none');
+      const i=f.indexOf(document.activeElement);
+      e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+    }
+  });
+  lb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});
+  lb.addEventListener('touchend',e=>{
+    if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;
+    if(Math.abs(dx)>50)show(idx+(dx<0?1:-1));
+  },{passive:true});
+})();
 
 /* FAQ */
 document.getElementById('faqList').innerHTML = FAQS.map(f=>`
